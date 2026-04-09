@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math AI Solver</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            margin-top: 40px;
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .result-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .result-value {
+            color: #333;
+            font-size: 1.3em;
+            font-weight: 700;
+            word-break: break-word;
+        }
+        
+        .error {
+            background: #fee;
+            border-left-color: #e74c3c;
+            color: #c0392b;
+        }
+        
+        .success {
+            background: #f0f8f0;
+            border-left-color: #27ae60;
+        }
+        
+        .success .result-value {
+            color: #27ae60;
+        }
+        
+        .spinner {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner.show {
+            display: block;
+        }
+        
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧮 Math AI Solver</h1>
+        <p class="subtitle">Solve your math problems instantly</p>
+        
+        <div class="input-group">
+            <label for="question">Enter Your Problem:</label>
+            <input 
+                type="text" 
+                id="question" 
+                placeholder="e.g., what is 5 plus 3 or solve 2*x + 3 = 7"
+                autocomplete="off"
+            >
+        </div>
+        
+        <button onclick="solveProblem()">Solve Problem</button>
+        
+        <div class="spinner" id="spinner">
+            <div class="loader"></div>
+        </div>
+        
+        <div class="results" id="results">
+            <div class="result-item success" id="question-result">
+                <div class="result-label">Your Question</div>
+                <div class="result-value" id="question-value"></div>
+            </div>
+            
+            <div class="result-item" id="processed-result">
+                <div class="result-label">Processed As</div>
+                <div class="result-value" id="processed-value"></div>
+            </div>
+            
+            <div class="result-item success" id="answer-result">
+                <div class="result-label">Answer</div>
+                <div class="result-value" id="answer-value"></div>
+            </div>
+            
+            <div class="result-item error" id="error-result" style="display: none;">
+                <div class="result-label">Error</div>
+                <div class="result-value" id="error-value"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const questionInput = document.getElementById('question');
+        
+        // Allow Enter key to submit
+        questionInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                solveProblem();
+            }
+        });
+        
+        function solveProblem() {
+            const question = questionInput.value.trim();
+            
+            if (!question) {
+                alert('Please enter a math problem');
+                return;
+            }
+            
+            // Show spinner
+            document.getElementById('spinner').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+            
+            fetch('/solve', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ question: question })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('spinner').classList.remove('show');
+                
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    showResults(data);
+                }
+            })
+            .catch(error => {
+                document.getElementById('spinner').classList.remove('show');
+                showError('Error solving problem: ' + error);
+            });
+        }
+        
+        function showResults(data) {
+            document.getElementById('question-value').textContent = data.question;
+            document.getElementById('processed-value').textContent = data.processed;
+            document.getElementById('answer-value').textContent = data.result;
+            document.getElementById('error-result').style.display = 'none';
+            document.getElementById('results').classList.add('show');
+        }
+        
+        function showError(error) {
+            document.getElementById('error-value').textContent = error;
+            document.getElementById('error-result').style.display = 'block';
+            document.getElementById('results').classList.add('show');
+        }
+    </script>
+</body>
+</html>
