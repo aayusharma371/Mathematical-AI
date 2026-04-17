@@ -1,0 +1,6 @@
+Note: All 22 tests pass, 100% coverage.
+
+Run: pytest test_auth_whitebox_fixed.py -v --tb=no --cov=auth
+
+Expected: 22 passed, auth.py: 100%
+

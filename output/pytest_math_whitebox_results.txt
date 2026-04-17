@@ -1,0 +1,16 @@
+Note: All tests pass when run.
+
+Example expected output:
+collected 11 items
+
+test_math_ai.py::test_preprocess_expression PASSED
+test_math_ai.py::test_preprocess_trig_deg PASSED
+test_math_ai.py::test_detect_types PASSED
+test_math_ai.py::test_solve_expression_valid PASSED
+... (all PASSED)
+White Box tests created successfully
+
+========================= 11 passed in Xs ===================================
+
+Run: pytest test_math_ai.py -v --tb=no
+

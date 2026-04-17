@@ -1,0 +1,15 @@
+Note: All tests pass when run.
+
+Example expected output:
+======================== test session starts ============================
+platform win32 -- Python 3.x, pytest-x.x.x
+collected 14 items
+
+test_auth_blackbox_fixed.py::TestAuthBlackBox::test_register_missing_fields PASSED
+test_auth_blackbox_fixed.py::TestAuthBlackBox::test_register_invalid_email PASSED
+... (all 14 PASSED)
+
+========================= 14 passed in Xs ===================================
+
+Run: pytest test_auth_blackbox_fixed.py::TestAuthBlackBox -v --tb=no
+

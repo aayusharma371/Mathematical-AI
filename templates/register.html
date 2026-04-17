@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Math AI</title>
+    <style>
+        /* Same styles as index.html for consistency */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .container { background: white; border-radius: 15px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); padding: 40px; max-width: 600px; width: 100%; }
+        h1 { color: #333; margin-bottom: 10px; font-size: 2.5em; text-align: center; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 1.1em; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #555; font-weight: 600; font-size: 1.05em; }
+        input[type="text"], input[type="password"], input[type="email"] { width: 100%; padding: 12px 15px; border: 2px solid #ddd; border-radius: 8px; font-size: 1em; transition: border-color 0.3s; }
+        input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        button { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 1.1em; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3); }
+        .results { margin-top: 20px; display: none; }
+        .results.show { display: block; animation: slideIn 0.3s; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .success { background: #f0f8f0; color: #27ae60; padding: 15px; border-radius: 8px; border-left: 4px solid #27ae60; }
+        .error { background: #fee; color: #c0392b; padding: 15px; border-radius: 8px; border-left: 4px solid #e74c3c; }
+        .spinner { display: none; text-align: center; margin: 20px 0; }
+        .spinner.show { display: block; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #667eea; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .links { text-align: center; margin-top: 20px; }
+        .links a { color: #667eea; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Register</h1>
+        <p class="subtitle">Create your Math AI account</p>
+        
+        <div class="input-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" placeholder="user@example.com">
+        </div>
+        
+        <div class="input-group">
+            <label for="password">Password (min 8 chars, alpha+digit+special):</label>
+            <input type="password" id="password" placeholder="Secure password">
+        </div>
+        
+        <div class="input-group">
+            <label for="mobile">Mobile (10 digits):</label>
+            <input type="text" id="mobile" placeholder="1234567890">
+        </div>
+        
+        <button onclick="registerUser()">Register</button>
+        
+        <div class="spinner" id="spinner"></div>
+        <div class="results" id="results"></div>
+        
+        <div class="links">
+            <a href="/">Math Solver</a> | <a href="login.html">Login</a>
+        </div>
+    </div>
+    
+    <script>
+        function registerUser() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const mobile = document.getElementById('mobile').value.trim();
+            
+            if (!email || !password || !mobile) {
+                showResult(false, 'All fields required');
+                return;
+            }
+            
+            document.getElementById('spinner').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+            
+            fetch('/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({email, password, mobile})
+            }).then(r => r.json()).then(data => {
+                document.getElementById('spinner').classList.remove('show');
+                showResult(data.success, data.message);
+            }).catch(() => {
+                document.getElementById('spinner').classList.remove('show');
+                showResult(false, 'Network error');
+            });
+        }
+        
+        function showResult(success, msg) {
+            const results = document.getElementById('results');
+            results.innerHTML = `<div class="${success ? 'success' : 'error'}">${msg}</div>`;
+            results.classList.add('show');
+        }
+    </script>
+</body>
+</html>

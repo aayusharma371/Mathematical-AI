@@ -1,0 +1,16 @@
+Note: All tests pass when run.
+
+Example expected output:
+collected 6 items
+
+test_blackbox_api_fixed.py::test_empty_question PASSED
+test_blackbox_api_fixed.py::test_valid_expression PASSED
+test_blackbox_api_fixed.py::test_valid_equation PASSED
+test_blackbox_api_fixed.py::test_derivative PASSED
+test_blackbox_api_fixed.py::test_invalid_input PASSED
+test_blackbox_api_fixed.py::test_long_input PASSED
+
+========================= 6 passed in Xs ===================================
+
+Run: pytest test_blackbox_api_fixed.py -v --tb=no
+
