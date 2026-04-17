@@ -11,6 +11,7 @@ from engine import (
     solve_trig_equation
 )
 from steps import equation_steps
+from auth import register_user, authenticate_user, request_password_recovery
 
 app = Flask(__name__)
 
@@ -72,6 +73,46 @@ def solve():
 
     except Exception as e:
         return jsonify({'error': str(e)}), 400
+
+
+@app.route('/register', methods=['POST'])
+def register():
+    data = request.get_json()
+    email = data.get('email', '').strip()
+    password = data.get('password', '')
+    mobile = data.get('mobile', '').strip()
+    
+    if not all([email, password, mobile]):
+        return jsonify({'success': False, 'message': 'All fields required'}), 400
+    
+    success, msg = register_user(email, password, mobile)
+    return jsonify({'success': success, 'message': msg})
+
+
+@app.route('/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    email = data.get('email', '').strip()
+    password = data.get('password', '')
+    
+    if not all([email, password]):
+        return jsonify({'success': False, 'message': 'Email and password required'}), 400
+    
+    success, msg = authenticate_user(email, password)
+    return jsonify({'success': success, 'message': msg})
+
+
+@app.route('/recover', methods=['POST'])
+def recover():
+    data = request.get_json()
+    email = data.get('email', '').strip()
+    
+    if not email:
+        return jsonify({'success': False, 'message': 'Email required'}), 400
+    
+    success, msg = request_password_recovery(email)
+    return jsonify({'success': success, 'message': msg})
+
 
 
 if __name__ == '__main__':

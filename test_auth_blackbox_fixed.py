@@ -102,7 +102,8 @@ class TestAuthBlackBox:
 
     def test_recover_valid(self, client):
         """Black Box: Valid recover.""" 
-        client.post('/register', json={'email': 'recover@example.com', 'password': 'Test12!', 'mobile': '1234567890'})
+        # Use strong pwd for reg
+        client.post('/register', json={'email': 'recover@example.com', 'password': 'Test12!Ab', 'mobile': '1234567890'})
         rv = client.post('/recover', json={'email': 'recover@example.com'})
         data = json.loads(rv.data)
         assert data['success']
